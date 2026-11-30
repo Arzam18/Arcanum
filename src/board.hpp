@@ -42,7 +42,7 @@ namespace Arcanum
             square_t m_kingIdx;
 
             Piece m_pieces[64];
-            uint8_t m_numLegalMoves = 0;
+            uint8_t m_numLegalMoves;
             Move m_legalMoves[MaxMoveCount];
             hash_t m_hash;
             hash_t m_materialHash;

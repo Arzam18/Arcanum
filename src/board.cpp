@@ -35,6 +35,7 @@ Board::Board()
         }
     }
 
+    m_numLegalMoves = 0;
     m_moveset = MoveSet::NOT_GENERATED;
     m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_blockersGenerated = MoveSet::NOT_GENERATED;
@@ -84,6 +85,7 @@ Board::Board(const Board& board)
     m_bbTypedPieces[Piece::QUEEN][Color::BLACK]     = board.m_bbTypedPieces[Piece::QUEEN][Color::BLACK];
     m_bbTypedPieces[Piece::KING][Color::BLACK]      = board.m_bbTypedPieces[Piece::KING][Color::BLACK];
 
+    m_numLegalMoves = 0;
     m_moveset = MoveSet::NOT_GENERATED; // Moves are not copied over
     m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_blockersGenerated = MoveSet::NOT_GENERATED;
