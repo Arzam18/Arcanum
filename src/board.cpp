@@ -1416,6 +1416,7 @@ void Board::performNullMove()
     m_enPassantTarget = Square::NONE;
     m_bbEnPassantSquare = 0LL;
     m_bbEnPassantTarget = 0LL;
+    m_numLegalMoves = 0;
 
     Zobrist::updateHashesAfterNullMove(m_hash, m_pawnHash, oldEnPassantSquare);
 
