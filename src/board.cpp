@@ -985,9 +985,9 @@ bool Board::hasLegalMoveFromCheck()
         // If There is an enpassant square and the king is in check, the enpassant pawn must be the pawn making the check
         capturingPawns = getPawnAttacks(m_bbEnPassantSquare, opponent);
         capturingPawns &= m_bbTypedPieces[Piece::PAWN][m_turn];
-        if(capturingPawns)
+        while(capturingPawns)
         {
-            bool added = m_isLegalEnpassant(Move(LS1B(capturingPawns), m_enPassantSquare, MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT));
+            bool added = m_isLegalEnpassant(Move(popLS1B(&capturingPawns), m_enPassantSquare, MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT));
             if(added) return true;
         }
 
