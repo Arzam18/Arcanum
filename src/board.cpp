@@ -35,6 +35,7 @@ Board::Board()
         }
     }
 
+    m_numLegalMoves = 0;
     m_moveset = MoveSet::NOT_GENERATED;
     m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_blockersGenerated = MoveSet::NOT_GENERATED;
@@ -84,6 +85,7 @@ Board::Board(const Board& board)
     m_bbTypedPieces[Piece::QUEEN][Color::BLACK]     = board.m_bbTypedPieces[Piece::QUEEN][Color::BLACK];
     m_bbTypedPieces[Piece::KING][Color::BLACK]      = board.m_bbTypedPieces[Piece::KING][Color::BLACK];
 
+    m_numLegalMoves = 0;
     m_moveset = MoveSet::NOT_GENERATED; // Moves are not copied over
     m_captureInfoGenerated = MoveSet::NOT_GENERATED;
     m_blockersGenerated = MoveSet::NOT_GENERATED;
@@ -985,9 +987,9 @@ bool Board::hasLegalMoveFromCheck()
         // If There is an enpassant square and the king is in check, the enpassant pawn must be the pawn making the check
         capturingPawns = getPawnAttacks(m_bbEnPassantSquare, opponent);
         capturingPawns &= m_bbTypedPieces[Piece::PAWN][m_turn];
-        if(capturingPawns)
+        while(capturingPawns)
         {
-            bool added = m_isLegalEnpassant(Move(LS1B(capturingPawns), m_enPassantSquare, MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT));
+            bool added = m_isLegalEnpassant(Move(popLS1B(&capturingPawns), m_enPassantSquare, MoveInfoBit::CAPTURE_PAWN | MoveInfoBit::PAWN_MOVE | MoveInfoBit::ENPASSANT));
             if(added) return true;
         }
 
@@ -1416,6 +1418,7 @@ void Board::performNullMove()
     m_enPassantTarget = Square::NONE;
     m_bbEnPassantSquare = 0LL;
     m_bbEnPassantTarget = 0LL;
+    m_numLegalMoves = 0;
 
     Zobrist::updateHashesAfterNullMove(m_hash, m_pawnHash, oldEnPassantSquare);
 
