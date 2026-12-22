@@ -11,6 +11,8 @@ Board::Board()
     m_hash = 0LL;
     m_pawnHash = 0LL;
     m_materialHash = 0LL;
+    m_nonPawnHash[Color::WHITE] = 0LL;
+    m_nonPawnHash[Color::BLACK] = 0LL;
     m_turn = WHITE;
     m_rule50 = 0;
     m_fullMoves = 1;
@@ -56,6 +58,8 @@ Board::Board(const Board& board)
     m_hash = board.m_hash;
     m_pawnHash = board.m_pawnHash;
     m_materialHash = board.m_materialHash;
+    m_nonPawnHash[Color::WHITE] = board.m_nonPawnHash[Color::WHITE];
+    m_nonPawnHash[Color::BLACK] = board.m_nonPawnHash[Color::BLACK];
     m_turn = board.m_turn;
     m_rule50 = board.m_rule50;
     m_fullMoves = board.m_fullMoves;
@@ -1388,7 +1392,7 @@ void Board::performMove(const Move move)
         m_pieces[move.from] = NO_PIECE;
     }
 
-    Zobrist::getUpdatedHashes(*this, move, oldEnPassantSquare, m_enPassantSquare, oldCastleRights, m_castleRights, m_hash, m_pawnHash, m_materialHash);
+    Zobrist::updateHashes(*this, move, oldEnPassantSquare, m_enPassantSquare, oldCastleRights, m_castleRights);
 
     m_moveset = MoveSet::NOT_GENERATED;
     m_captureInfoGenerated = MoveSet::NOT_GENERATED;
@@ -1420,7 +1424,7 @@ void Board::performNullMove()
     m_bbEnPassantTarget = 0LL;
     m_numLegalMoves = 0;
 
-    Zobrist::updateHashesAfterNullMove(m_hash, m_pawnHash, oldEnPassantSquare);
+    Zobrist::updateHashesAfterNullMove(*this, oldEnPassantSquare);
 
     m_turn = Color(m_turn^1);
     m_kingIdx = LS1B(m_bbTypedPieces[Piece::KING][m_turn]);
@@ -1491,6 +1495,11 @@ hash_t Board::getPawnHash() const
 hash_t Board::getMaterialHash() const
 {
     return m_materialHash;
+}
+
+hash_t Board::getNonPawnHash(Color color) const
+{
+    return m_nonPawnHash[color];
 }
 
 uint16_t Board::getFullMoves() const

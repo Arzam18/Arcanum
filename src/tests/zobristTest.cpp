@@ -19,8 +19,13 @@ static void playAllMovesAndCheckZobrist(Board& board, uint32_t depth, bool* fail
         Board newBoard = Board(board);
         newBoard.performMove(legalMoves[i]);
 
-        hash_t hash, pawnHash, materialHash;
-        Zobrist::getHashes(newBoard, hash, pawnHash, materialHash);
+        hash_t hash = newBoard.getHash();
+        hash_t pawnHash = newBoard.getPawnHash();
+        hash_t materialHash = newBoard.getMaterialHash();
+        hash_t nonPawnHashWhite = newBoard.getNonPawnHash(Color::WHITE);
+        hash_t nonPawnHashBlack = newBoard.getNonPawnHash(Color::BLACK);
+
+        Zobrist::initializeHashes(newBoard);
 
         if(hash != newBoard.getHash())
         {
@@ -37,6 +42,18 @@ static void playAllMovesAndCheckZobrist(Board& board, uint32_t depth, bool* fail
         if(materialHash != newBoard.getMaterialHash())
         {
             FAIL("Material Zobrist did not change after move: " << legalMoves[i] << " From board: " << board.fen() << " To board: " << newBoard.fen())
+            *failed |= true;
+        }
+
+        if(nonPawnHashWhite != newBoard.getNonPawnHash(Color::WHITE))
+        {
+            FAIL("Non-Pawn Hash White did not change as expected after move: " << legalMoves[i] << " From board: " << board.fen() << " To board: " << newBoard.fen())
+            *failed |= true;
+        }
+
+        if(nonPawnHashBlack != newBoard.getNonPawnHash(Color::BLACK))
+        {
+            FAIL("Non-Pawn Hash Black did not change as expected after move: " << legalMoves[i] << " From board: " << board.fen() << " To board: " << newBoard.fen())
             *failed |= true;
         }
 

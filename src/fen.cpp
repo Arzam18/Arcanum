@@ -409,7 +409,7 @@ bool FEN::setFEN(Board& board, const std::string& fen, bool strict)
         board.m_bbEnPassantTarget = 0LL;
     }
 
-    Zobrist::getHashes(board, board.m_hash, board.m_pawnHash, board.m_materialHash);
+    Zobrist::initializeHashes(board);
 
     return success;
 }
@@ -603,7 +603,7 @@ Move FEN::getMoveFromAlgebraic(std::string token, Board& board)
         {
             // Ambigous
             fromFile = token[consumed] - 'a';
-            fromRank = token[consumed+1] - '8';
+            fromRank = token[consumed+1] - '1';
             toMatch.to = SQUARE(token[consumed+2] - 'a', token[consumed+3] - '1');
         }
         else
